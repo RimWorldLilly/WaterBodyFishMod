@@ -1,9 +1,10 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <ModMetaData>
   <name>Water Body Fish Mod</name>
   <packageId>Lilly.WaterBodyFishMod</packageId>
   <author>Lilly</author>
   <url>https://github.com/RimWorldLilly/WaterBodyFishMod</url>
+  <modIconPath>Lilly_64</modIconPath>
   <supportedVersions><li>1.7</li></supportedVersions>
   <modDependencies>
     <li><packageId>brrainz.harmony</packageId><displayName>Harmony</displayName><steamWorkshopUrl>steam://url/CommunityFilePage/2009463077</steamWorkshopUrl></li>
@@ -44,5 +45,5 @@ Allows every fish registered in the game's Fish ThingDef category to appear in w
 Open Options > Mod Settings > Water Body Fish Mod to set the population. Press Apply to immediately update existing maps; loading a save also reapplies the settings. Only fish registered in the game's Fish category are included. Harmony is required.
 
 More details &amp; source code: https://github.com/RimWorldLilly/WaterBodyFishMod#readme</description>
-  <modVersion IgnoreIfNoMatchingField="True">1.0.18</modVersion>
+  <modVersion IgnoreIfNoMatchingField="True">1.0.19</modVersion>
 </ModMetaData>
