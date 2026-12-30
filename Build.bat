@@ -7,8 +7,8 @@ set "GAME_DIR=%RIMWORLD_DIR%"
 if not defined GAME_DIR set "GAME_DIR=..\.."
 for %%I in ("%GAME_DIR%") do set "GAME_DIR=%%~fI"
 
-rem Resolve Harmony relative to the RimWorld installation; no personal drive paths.
-set "HARMONY_DLL=%GAME_DIR%\..\..\workshop\content\294100\2009463077\1.7\Assemblies\0Harmony.dll"
+rem Respect a custom Harmony DLL path; otherwise resolve the RimWorld 1.7 Workshop copy.
+if not defined HARMONY_DLL set "HARMONY_DLL=%GAME_DIR%\..\..\workshop\content\294100\2009463077\1.7\Assemblies\0Harmony.dll"
 for %%I in ("%HARMONY_DLL%") do set "HARMONY_DLL=%%~fI"
 
 where dotnet >nul 2>&1

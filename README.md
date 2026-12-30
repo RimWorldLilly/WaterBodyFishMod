@@ -24,16 +24,13 @@
 
 ## 빌드 방법
 
-1. **.NET 10 SDK**를 설치합니다.
+1. **.NET SDK 10**을 설치합니다.
 2. 저장소 루트의 `Build.bat`을 실행합니다.
 3. 빌드가 성공하면 `Assemblies/WaterBodyFishMod.dll`이 생성됩니다.
 
-기본 경로는 다음과 같습니다.
+기본 빌드 경로는 모드 폴더 위치를 기준으로 자동 계산합니다. 기본 설치 구조와 다른 위치를 사용하는 경우 `RIMWORLD_DIR` 환경 변수로 RimWorld 설치 폴더를 지정할 수 있습니다. Harmony 경로를 직접 지정하려면 `HARMONY_DLL` 환경 변수를 사용합니다. 별도 지정이 없으면 RimWorld 1.7용 Harmony Workshop 경로를 자동으로 찾습니다.
 
-- RimWorld: `G:\SteamLibrary\steamapps\common\RimWorld`
-- Harmony: `G:\SteamLibrary\steamapps\workshop\content\294100\2009463077\1.7\Assemblies\0Harmony.dll`
-
-설치 경로가 다르면 `RIMWORLD_DIR`, `HARMONY_DLL` 환경 변수로 경로를 지정할 수 있습니다.
+GitHub Actions도 .NET SDK 10과 [RimWorldModBase의 1.7 참조 DLL](https://github.com/RimWorldLilly/RimWorldModBase/tree/master/dll)을 사용해 Release 빌드합니다. 빌드 결과가 기존 DLL과 다르면 `Assemblies/WaterBodyFishMod.dll`을 갱신하고 About 버전 및 CHANGELOG를 함께 업데이트합니다.
 
 ## 설치 방법
 
