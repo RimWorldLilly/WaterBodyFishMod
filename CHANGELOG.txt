@@ -1,3 +1,6 @@
+v1.0.22
+- [빌드] .NET SDK 10 Release 빌드 산출물 갱신
+
 v1.0.21
 - [빌드] .NET SDK 10 기반 Windows GitHub Actions Release 빌드 및 DLL 자동 반영 추가
 - [빌드] RimWorldModBase의 1.7 참조 DLL을 사용하도록 CI 구성
