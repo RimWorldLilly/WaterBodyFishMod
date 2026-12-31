@@ -16,6 +16,7 @@ namespace Lilly.WaterBodyFishMod
         private string maxFishPopulationBuffer;
 
         internal static bool UseAllFishTypes => settings?.useAllFishTypes ?? true;
+        internal static bool PreventFishDepletion => settings?.preventFishDepletion ?? false;
         internal static bool RefillOnLoad => settings?.refillOnLoad ?? false;
 
         internal static int MaxFishPopulation =>
@@ -41,6 +42,7 @@ namespace Lilly.WaterBodyFishMod
             listing.TextFieldNumeric(ref settings.maxFishPopulation, ref maxFishPopulationBuffer);
             settings.maxFishPopulation = Math.Max(0, settings.maxFishPopulation);
 
+            listing.CheckboxLabeled("낚시로 인한 어류 개체 수 감소 제거", ref settings.preventFishDepletion, "낚시로 인한 수역의 물고기 개체 수 감소를 방지합니다.");
             listing.CheckboxLabeled("불러오기 시 물고기 개체 수 최대치로 재설정", ref settings.refillOnLoad);
             listing.CheckboxLabeled("모든 물고기를 일반 및 희귀 어종에 등록", ref settings.useAllFishTypes);
 
@@ -66,6 +68,7 @@ namespace Lilly.WaterBodyFishMod
 
     public sealed class WaterBodyFishSettings : ModSettings
     {
+        public bool preventFishDepletion = false;
         public bool refillOnLoad = false;
         public bool useAllFishTypes = true;
         public int maxFishPopulation = WaterBodyFishMod.DefaultMaxFishPopulation;
@@ -73,6 +76,7 @@ namespace Lilly.WaterBodyFishMod
         public override void ExposeData()
         {
             base.ExposeData();
+            Scribe_Values.Look(ref preventFishDepletion, "preventFishDepletion", false);
             Scribe_Values.Look(ref refillOnLoad, "refillOnLoad", false);
             Scribe_Values.Look(ref useAllFishTypes, "useAllFishTypes", true);
             Scribe_Values.Look(
@@ -134,6 +138,12 @@ namespace Lilly.WaterBodyFishMod
                     postfix: new HarmonyMethod(
                         typeof(WaterBodyFishPatches),
                         nameof(AfterFishingZoneConstructed)));
+                var notifyFished = AccessTools.Method(typeof(WaterBodyTracker), "Notify_Fished");
+                if (notifyFished != null)
+                    instance.Patch(notifyFished, prefix: new HarmonyMethod(
+                        typeof(WaterBodyFishPatches), nameof(BeforeNotifyFished)));
+                else
+                    Log.Warning("[WaterBodyFishMod] Notify_Fished not found; depletion option unavailable.");
                 harmony = instance;
             }
             catch (Exception exception)
@@ -142,6 +152,9 @@ namespace Lilly.WaterBodyFishMod
                 Log.Error($"[WaterBodyFishMod] Failed to install Harmony patches: {exception}");
             }
         }
+
+        // Only suppress fishing consumption; natural changes and other events remain vanilla.
+        internal static bool BeforeNotifyFished() => !WaterBodyFishMod.PreventFishDepletion;
 
         internal static bool PreSetFishTypes(WaterBody __instance)
         {
