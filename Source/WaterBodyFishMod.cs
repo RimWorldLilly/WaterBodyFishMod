@@ -15,6 +15,9 @@ namespace Lilly.WaterBodyFishMod
         private static WaterBodyFishSettings settings;
         private string maxFishPopulationBuffer;
 
+        internal static bool UseAllFishTypes => settings?.useAllFishTypes ?? true;
+        internal static bool RefillOnLoad => settings?.refillOnLoad ?? false;
+
         internal static int MaxFishPopulation =>
             Math.Max(0, settings?.maxFishPopulation ?? DefaultMaxFishPopulation);
 
@@ -38,6 +41,9 @@ namespace Lilly.WaterBodyFishMod
             listing.TextFieldNumeric(ref settings.maxFishPopulation, ref maxFishPopulationBuffer);
             settings.maxFishPopulation = Math.Max(0, settings.maxFishPopulation);
 
+            listing.CheckboxLabeled("불러오기 시 물고기 개체 수 최대치로 재설정", ref settings.refillOnLoad);
+            listing.CheckboxLabeled("모든 물고기를 일반 및 희귀 어종에 등록", ref settings.useAllFishTypes);
+
             if (listing.ButtonTextLabeled(
                 "모든 맵에 물고기 종류 추가",
                 "적용",
@@ -60,11 +66,15 @@ namespace Lilly.WaterBodyFishMod
 
     public sealed class WaterBodyFishSettings : ModSettings
     {
+        public bool refillOnLoad = false;
+        public bool useAllFishTypes = true;
         public int maxFishPopulation = WaterBodyFishMod.DefaultMaxFishPopulation;
 
         public override void ExposeData()
         {
             base.ExposeData();
+            Scribe_Values.Look(ref refillOnLoad, "refillOnLoad", false);
+            Scribe_Values.Look(ref useAllFishTypes, "useAllFishTypes", true);
             Scribe_Values.Look(
                 ref maxFishPopulation,
                 "maxFishPopulation",
@@ -118,7 +128,7 @@ namespace Lilly.WaterBodyFishMod
                     loadGame,
                     postfix: new HarmonyMethod(
                         typeof(WaterBodyFishPatches),
-                        nameof(ApplyToAllMaps)));
+                        nameof(ApplyAfterLoad)));
                 instance.Patch(
                     zoneConstructor,
                     postfix: new HarmonyMethod(
@@ -135,7 +145,7 @@ namespace Lilly.WaterBodyFishMod
 
         internal static bool PreSetFishTypes(WaterBody __instance)
         {
-            if (__instance?.map == null)
+            if (!WaterBodyFishMod.UseAllFishTypes || __instance?.map == null)
             {
                 return true;
             }
@@ -185,7 +195,14 @@ namespace Lilly.WaterBodyFishMod
             waterBody.Population = waterBody.MaxPopulation;
         }
 
-        internal static void ApplyToAllMaps()
+        internal static void ApplyAfterLoad()
+        {
+            ApplyToAllMaps(!WaterBodyFishMod.RefillOnLoad);
+        }
+
+        internal static void ApplyToAllMaps() => ApplyToAllMaps(false);
+
+        private static void ApplyToAllMaps(bool preservePopulation)
         {
             if (Find.Maps == null)
             {
@@ -201,7 +218,10 @@ namespace Lilly.WaterBodyFishMod
 
                 foreach (var waterBody in map.waterBodyTracker.Bodies)
                 {
+                    var population = waterBody.Population;
                     waterBody.SetFishTypes();
+                    if (preservePopulation)
+                        waterBody.Population = population;
                 }
             }
         }
